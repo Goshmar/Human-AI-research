@@ -1,0 +1,19 @@
+block,feature,source,timing,meaning
+Developer,prior_experience,METR,pre-task,familiarity with task type
+Developer,panel_status,METR Late,study,returning vs newly recruited
+Developer,accept_rate,CUPS,interaction,acceptance tendency
+Developer,verification_share,CUPS,interaction,suggestion verification effort
+Developer,prompting_share,CUPS,interaction,prompt crafting effort
+Developer,testing_share,CUPS,interaction,debug/test behavior
+Task,estimated_no_ai,METR,pre-task,baseline duration estimate
+Task,external_resource_needs,METR Early,pre-task,expected external info need
+Task,repository_context,RepoBench,benchmark,cross-file context
+Task,issue_complexity,SWE-bench,benchmark,real issue structure
+AI/Interaction,ai_allowed,METR,treatment,AI access condition
+Outcome,total_time,METR,post-task,completion time
+Outcome,post_review_positive,METR,post-task,whether extra work occurred
+Outcome,post_review_time_positive,METR,post-task,review duration if positive
+Outcome,perceived_effort,METR Late,post-task,subjective effort
+Outcome,functional_correctness,HumanEval+/SWE-bench,evaluation,test correctness
+Outcome,comprehension,own experiment,post-task,explain/predict/modify/debug
+Outcome,skill_retention,own experiment,delayed,transfer/retention

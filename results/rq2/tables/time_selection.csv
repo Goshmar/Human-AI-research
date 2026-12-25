@@ -1,0 +1,31 @@
+wave,fold,module,selected
+Early-2025,0,Direct,log-Ridge
+Early-2025,0,A1,bottom/log-Huber
+Early-2025,0,V after initial,log-Huber
+Early-2025,1,Direct,log-Ridge
+Early-2025,1,A1,bottom/log-Huber
+Early-2025,1,V after initial,GB
+Early-2025,2,Direct,log-Ridge
+Early-2025,2,A1,bottom/log-Huber
+Early-2025,2,V after initial,log-Huber
+Early-2025,3,Direct,log-Ridge
+Early-2025,3,A1,directV/log-Huber
+Early-2025,3,V after initial,log-Huber
+Early-2025,4,Direct,human
+Early-2025,4,A1,directV/human
+Early-2025,4,V after initial,log-Huber
+Late-2025,0,Direct,human
+Late-2025,0,A1,directV/human
+Late-2025,0,V after initial,median
+Late-2025,1,Direct,human
+Late-2025,1,A1,directV/human
+Late-2025,1,V after initial,median
+Late-2025,2,Direct,human
+Late-2025,2,A1,directV/human
+Late-2025,2,V after initial,median
+Late-2025,3,Direct,log-Huber
+Late-2025,3,A1,directV/log-Huber
+Late-2025,3,V after initial,median
+Late-2025,4,Direct,log-Ridge
+Late-2025,4,A1,bottom/log-Huber
+Late-2025,4,V after initial,median

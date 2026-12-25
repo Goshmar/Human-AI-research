@@ -1,0 +1,9 @@
+feature,mean,std,nonzero_n,unique_n,variable
+accept_rate,0.3611267681879835,0.11524049769310787,21,21,True
+reject_rate,0.6388732318120165,0.11524049769310789,21,21,True
+verification_share,0.0,0.0,0,1,False
+prompting_share,0.10915516609909748,0.10719423519559612,19,20,True
+testing_share,0.10967552647713501,0.1361642016632618,13,14,True
+manual_coding_share,0.0,0.0,0,1,False
+ai_edit_share,0.0,0.0,0,1,False
+waiting_share,0.038015354112867765,0.04102033847607484,20,21,True

@@ -1,0 +1,6 @@
+metric,value_pct
+Early: expected speedup before task,22.795415645544015
+Early: measured AI effect,-18.220066246138686
+Late: expected speedup before task,15.335121149145646
+Late: retrospective perceived speedup,15.258852158906638
+Late: measured AI effect,5.8249417223300695
