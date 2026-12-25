@@ -1,0 +1,14 @@
+Исследование,T_h,T_total,Q,V,C,S
+"METR Early / Late [1, 2]*",D,D,—,D,—,—
+Microsoft CUPS [3],D,D,—,D,—,—
+"Wu et al., FSE / S-IASE [4]",D,D,D,D,D,—
+RealHumanEval [5],—,P,D,—,—,—
+HumanEval+ / EvalPlus [6],—,—,M,—,—,—
+Refining ChatGPT-Generated Code [7],—,—,M,—,—,—
+Perry et al. [8],—,—,P,—,—,—
+Qiao et al. [9],—,P,D,—,P,—
+Shen & Tamkin [10],—,P,—,—,P,D
+"Bassner et al. [11, 12]*",—,P,P,—,P,D
+Kazemitabaar et al. [13],—,P,P,—,—,P
+Mahmoud et al. [14],—,D,D,—,—,P
+"RepoBench / SWE-bench [15, 16]",—,—,M,—,—,—
