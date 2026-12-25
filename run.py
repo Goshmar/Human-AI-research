@@ -28,13 +28,19 @@ def run_sources(destination: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", nargs="?", choices=["all", "rq1", "rq2", "sources", "test"],
+    parser.add_argument("stage", nargs="?", choices=["all", "rq1", "rq2", "sources", "demo", "test"],
                         default="all", help="По умолчанию запускаются RQ1, RQ2 и источники")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "results",
                         help="Общий каталог для результатов")
     parser.add_argument("--check", action="store_true", help="Сверить RQ1 и RQ2 с архивными CSV")
     parser.add_argument("--no-plots", action="store_true", help="Пропустить построение графиков")
     args = parser.parse_args()
+
+    if args.stage == "demo":
+        from examples.activity import show_activity
+
+        show_activity()
+        return
 
     if args.stage == "test":
         suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
@@ -56,7 +62,12 @@ def main() -> None:
     if args.stage in ("all", "rq2"):
         tables = rq2.analyze()
         rq2.save_results(tables, output / "rq2", plots=not args.no_plots)
+        print("A3 с подбором обозначена A1 для совместимости с архивом.")
         print(tables["time_metrics"].round(3).to_string(index=False))
+        print("Режим с сохранением оценки разработчика")
+        print(tables["time_fixed_metrics"].round(3).to_string(index=False))
+        print("Правила для компонентов A3")
+        print(tables["a3_components"].round(3).to_string(index=False, na_rep="нет оценки"))
         if args.check:
             count = rq2.compare_reference(tables, ROOT / "reference/rq2/tables")
             if count != 11:

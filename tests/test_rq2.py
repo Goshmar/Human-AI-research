@@ -7,8 +7,9 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
-from human_ai.rq2.evaluation import cluster_interval
-from human_ai.rq2.learning import check_projection, group_median, predict
+from human_ai.rq2.a3 import SESSION_INPUTS, predict_education, predict_sessions, validate_sessions
+from human_ai.rq2.evaluation import cluster_interval, group_splits
+from human_ai.rq2.learning import check_projection, group_median, predict, prepare_learning
 from human_ai.rq2.metr import PRE_TASK, calibration_factor
 from human_ai.rq2.pipeline import INPUT, ROOT, analyze, compare_reference, save_results
 from human_ai.rq2.sessions import EVENT_COLUMNS, SESSION_COLUMNS, score_sessions, validate_full
@@ -24,7 +25,7 @@ class TestResearchResults(unittest.TestCase):
         self.assertEqual(compare_reference(self.tables, reference), 11)
         with TemporaryDirectory() as temp:
             save_results(self.tables, Path(temp), plots=False)
-            self.assertEqual(len(list((Path(temp) / "tables").glob("*.csv"))), 11)
+            self.assertEqual(len(list((Path(temp) / "tables").glob("*.csv"))), 14)
 
     def test_projection_from_rq1(self):
         expected = pd.read_csv(ROOT / "reference/rq1/derived/output/metr_tasks_harmonized.csv")
@@ -47,6 +48,29 @@ class TestResearchResults(unittest.TestCase):
         for model in ["M0", "Human", "A1"]:
             self.assertTrue((oof[[f"{model}_U", f"{model}_V"]] >= 0).all().all())
             np.testing.assert_allclose(oof[f"{model}_T"], oof[f"{model}_U"] + oof[f"{model}_V"])
+
+    def test_fixed_time(self):
+        fixed, old = self.tables["time_fixed_oof"], self.tables["time_oof"]
+        keys = ["wave", "developer_key", "task_id", "fold"]
+        pd.testing.assert_frame_equal(fixed[keys], old[keys])
+        np.testing.assert_array_equal(fixed.fixed_T, old.Human_T)
+        np.testing.assert_allclose(fixed.fixed_T, fixed.fixed_U + fixed.fixed_R)
+        self.assertTrue(fixed.fixed_R.between(0, fixed.fixed_T).all())
+        scores = self.tables["time_fixed_metrics"]
+        np.testing.assert_allclose(scores.phase_L1, [66.87862, 107.8465], atol=0.0001)
+        self.assertTrue(scores.max_abs_diff_human.eq(0).all())
+
+    def test_education_rules_match_held_out_forecasts(self):
+        raw = pd.read_csv(INPUT / "bassner_projection.csv", dtype={"tutor_group": str})
+        data = prepare_learning(raw)
+        predictions = self.tables["learning_oof"]
+        for train, test in group_splits(data, "tutor_group"):
+            new = predict_education(train, test[["pre", "condition"]])
+            rules = [("Q", "condition-median"), ("C", "median"), ("S", "pre-median")]
+            for target, name in rules:
+                rows = predictions.query("target == @target and model == @name").set_index("source_line")
+                column = "S_short" if target == "S" else target
+                np.testing.assert_allclose(new[column], rows.loc[test.source_line, "prediction"])
 
     def test_learning_samples(self):
         predictions = self.tables["learning_oof"]
@@ -142,6 +166,61 @@ class TestJointSessions(unittest.TestCase):
     def test_insufficient_observations(self):
         with self.assertRaises(ValueError):
             validate_full(score_sessions(self.sessions, self.events))
+
+    def artificial_history(self):
+        sessions = pd.concat([
+            self.sessions.assign(session_id=str(i), developer_id=str(i), estimated_assigned=12,
+                                 ai_condition=i % 2, n_passed=3 + i % 2)
+            for i in range(20)
+        ])
+        events = pd.concat([self.events.assign(session_id=str(i)) for i in range(20)])
+        return score_sessions(sessions, events)
+
+    def test_fixed_session_rules(self):
+        data = self.artificial_history()
+        metrics, predictions = validate_sessions(data)
+        self.assertTrue(metrics.n.eq(len(data)).all())
+        np.testing.assert_allclose(predictions.A3_T_h, 8.4)
+        np.testing.assert_allclose(predictions.A3_T_inactive, 3.6)
+        np.testing.assert_allclose(predictions.A3_T_total, 12)
+        self.assertTrue(predictions.A3_C.eq(8).all())
+        self.assertTrue(predictions.A3_V.eq(2).all())
+        self.assertTrue(predictions.A3_S_transfer.isna().all())
+        expected = data.set_index("session_id").loc[predictions.session_id, "Q_func"]
+        np.testing.assert_allclose(predictions.A3_Q_func, expected)
+
+    def test_active_share_baseline_uses_training_sessions_only(self):
+        data = self.artificial_history()
+        data["T_h"] = np.linspace(2, 9, len(data))
+        metrics, forecasts = validate_sessions(data)
+        active = metrics.loc[metrics.target == "T_h"]
+        self.assertEqual(set(active.model), {"M0", "A3", "typical_share"})
+        for _, test in forecasts.groupby("fold"):
+            train = data.loc[~data.developer_id.isin(test.developer_id)]
+            typical = (train.T_h / train.T_total).median()
+            np.testing.assert_allclose(test.typical_share_T_h, test.human_T_total * typical)
+
+    def test_no_active_time_without_traces_or_estimate(self):
+        data = self.artificial_history()
+        new = data.iloc[:1][SESSION_INPUTS]
+        for pred in [predict_sessions(data.assign(trace_valid=False), new),
+                     predict_sessions(data, new.assign(estimated_assigned=np.nan))]:
+            self.assertTrue(pred.T_h.isna().all())
+            self.assertTrue(pred.V.isna().all())
+        old = score_sessions(self.sessions.drop(columns="estimated_assigned"), self.events)
+        self.assertTrue(old.estimated_assigned.isna().all())
+
+    def test_no_b3_target_leakage_and_time_bounds(self):
+        data = self.artificial_history()
+        data.loc[::2, "T_h"] = 6
+        new = data.head(2).assign(estimated_assigned=1)
+        pred = predict_sessions(data, new)
+        changed = new.assign(T_total=900, T_h=900, Q_func=0, V=0, C=0)
+        pd.testing.assert_frame_equal(pred, predict_sessions(data, changed))
+        self.assertTrue(pred.V.between(0, pred.T_h).all())
+        np.testing.assert_allclose(pred.T_h + pred.T_inactive, pred.T_total)
+        with self.assertRaisesRegex(ValueError, "estimated_assigned"):
+            predict_sessions(data, new.assign(estimated_assigned=-1))
 
     def test_all_outputs_on_synthetic_traces(self):
         sessions = pd.concat([
