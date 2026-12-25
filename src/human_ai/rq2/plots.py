@@ -23,12 +23,12 @@ def time_benchmark(metrics: pd.DataFrame, path: Path) -> None:
         error = data.set_index("model").loc[["M0", "Human", "Direct", "A1"], "MAE_T"]
         bars = ax.bar(range(4), error, width=0.7, color=["#8899AB", BLUE, ORANGE, TEAL])
         ax.bar_label(bars, labels=[f"{v:.2f}".replace(".", ",") for v in error], padding=4)
-        ax.set_xticks(range(4), ["M0", "Разработчик", "Прямой", "A3 по A1"])
+        ax.set_xticks(range(4), ["M0", "Разработчик", "Прямой", "A3 с подбором"])
         ax.set_ylim(0, 1.17 * metrics.MAE_T.max())
         ax.set_title(wave, color=INK)
         _style(ax)
     axes[0].set_ylabel("Средняя абсолютная ошибка, мин")
-    fig.suptitle("Точность прогноза времени реализации в METR", color=INK, fontsize=15, fontweight="bold")
+    fig.suptitle("Точность прогноза общего времени в METR", color=INK, fontsize=15, fontweight="bold")
     fig.savefig(path, dpi=180)
 
 

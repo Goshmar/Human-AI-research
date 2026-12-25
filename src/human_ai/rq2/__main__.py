@@ -20,7 +20,7 @@ def main():
         count = compare_reference(tables, ROOT / "reference" / "rq2" / "tables")
         print(f"С исходными расчётами совпали все таблицы ({count}).")
     save_results(tables, args.output_dir, plots=not args.no_plots)
-    for name in ("time_audit", "time_metrics", "learning_metrics", "joint_model_metrics"):
+    for name in ("time_audit", "time_metrics", "a3_components", "joint_model_metrics", "joint_a3_metrics"):
         if name in tables:
             print(tables[name].round(3).to_string(index=False))
     if args.original_bassner is None:

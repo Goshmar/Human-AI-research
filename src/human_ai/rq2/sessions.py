@@ -16,7 +16,7 @@ COMPREHENSION = ["C_explain", "C_predict", "C_locate", "C_modify", "C_debug"]
 OUTCOMES = ["T_h", "T_total", "Q_func", "Q_maint", "Q_critical", "V", "C", "S"]
 SESSION_COLUMNS = [
     "session_id", "developer_id", "task_id", "status", "duration_min", "deadline_min",
-    *FEATURES, "n_tests", "n_passed", "maintainability_score", "critical_defect",
+    *FEATURES, "estimated_assigned", "n_tests", "n_passed", "maintainability_score", "critical_defect",
     *COMPREHENSION, "transfer_score", "transfer_day",
 ]
 EVENT_COLUMNS = ["session_id", "start_min", "end_min", "phase", "human_active"]
@@ -96,6 +96,9 @@ def _outcome_labels(row: pd.Series) -> dict:
 
 
 def score_sessions(sessions: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+    # В прежней форме не было оценки длительности для назначенного режима.
+    if "estimated_assigned" not in sessions:
+        sessions = sessions.assign(estimated_assigned=np.nan)
     require_columns(sessions, SESSION_COLUMNS, "Сессии")
     require_columns(events, EVENT_COLUMNS, "События")
     if sessions.empty:

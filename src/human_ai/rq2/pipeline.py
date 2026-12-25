@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 from threadpoolctl import threadpool_limits
 
+from .a3 import component_table, validate_sessions
 from .learning import check_projection, run_learning
 from .metr import run_time
 from .plots import make_figures
@@ -35,7 +36,10 @@ def analyze(
             events = pd.read_csv(joint_dir / "joint_events.csv", dtype={"session_id": str})
             labels = score_sessions(sessions, events)
             metrics, predictions = validate_full(labels)
+            fixed_metrics, fixed_predictions = validate_sessions(labels)
+            tables.update(joint_a3_metrics=fixed_metrics, joint_a3_oof=fixed_predictions)
             tables.update(joint_scored=labels, joint_model_metrics=metrics, joint_oof=predictions)
+        tables["a3_components"] = component_table(tables)
     return tables
 
 

@@ -205,11 +205,27 @@ def summarize(predictions: pd.DataFrame) -> dict[str, pd.DataFrame]:
     }
 
 
+def fixed_metrics(oof: pd.DataFrame) -> pd.DataFrame:
+    """Дополнительный расчёт. Срок задаёт человек, модель делит его между стадиями."""
+    rows = []
+    for wave, data in oof.groupby("wave"):
+        err_u = (data.actual_U - data.fixed_U).abs()
+        err_r = (data.actual_R - data.fixed_R).abs()
+        rows.append({
+            "wave": wave, "model": "share/human", "n": len(data),
+            "MAE_T": (data.actual_T - data.fixed_T).abs().mean(),
+            "MAE_U": err_u.mean(), "MAE_R": err_r.mean(), "phase_L1": (err_u + err_r).mean(),
+            "max_abs_diff_human": (data.fixed_T - data.Human_T).abs().max(),
+            "coherence": (data.fixed_T - data.fixed_U - data.fixed_R).abs().mean(),
+        })
+    return pd.DataFrame(rows)
+
+
 def run_time(raw: pd.DataFrame) -> dict[str, pd.DataFrame]:
     require_columns(raw, INPUT_COLUMNS, "METR")
     if raw.empty or raw.wave.isna().any():
         raise ValueError("Нет наблюдений METR или пропущена волна исследования.")
-    predictions, selection, audit = [], [], []
+    predictions, selection, audit, fixed = [], [], [], []
     for wave, source in raw.groupby("wave"):
         data = prepare_wave(source)
         features = PRE_TASK + (["panel"] if wave.startswith("Late") else [])
@@ -220,12 +236,24 @@ def run_time(raw: pd.DataFrame) -> dict[str, pd.DataFrame]:
         for fold, (train, test) in enumerate(group_splits(data, "developer_key")):
             chosen = choose_models(train, features)
             selection.extend([wave, fold, module, name] for module, name in chosen.items())
-            predictions.append(TimeFold(train, test, features).forecasts(chosen, fold))
+            model = TimeFold(train, test, features)
+            results = model.forecasts(chosen, fold)
+            predictions.append(results)
+
+            # В METR столбец V из архивных файлов означает только доработку (R).
+            columns = ["wave", "task_id", "developer_key", "fold", "actual_T", "actual_U",
+                       "actual_V", "Human_T"]
+            split = results[columns].rename(columns={"actual_V": "actual_R"})
+            split["fixed_T"], split["fixed_U"], split["fixed_R"] = model.structured("share/human")
+            fixed.append(split)
 
     oof = pd.concat(predictions, ignore_index=True)
+    fixed_oof = pd.concat(fixed, ignore_index=True)
     return {
         "time_audit": pd.DataFrame(audit),
         "time_selection": pd.DataFrame(selection, columns=["wave", "fold", "module", "selected"]),
         "time_oof": oof,
+        "time_fixed_oof": fixed_oof,
+        "time_fixed_metrics": fixed_metrics(fixed_oof),
         **summarize(oof),
     }
