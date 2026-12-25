@@ -1,0 +1,2 @@
+developer_id,task_id,ai_treatment,treatment,prior_experience,estimated_time_ai,estimated_time_no_ai,initial_time,post_review_time,perceived_effort,estimated_time_other_treatment,is_panel_developer,status
+50,0ff9db20-8ec3-4bfd-887e-8ff53edff8bd,0.0,AI-disallowed,3.0,160.0,180.0,0.0,0.0,1.0,0.0,False,complete
