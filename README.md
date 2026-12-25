@@ -152,9 +152,3 @@ python run.py test
   url    = {https://github.com/Goshmar/Human-AI-research}
 }
 ```
-
-# Examples of good README's
-
-- [PyTorch](https://github.com/pytorch/pytorch)
-- [scikit-learn](https://github.com/scikit-learn/scikit-learn)
-- [FEDOT](https://github.com/aimclub/FEDOT)
