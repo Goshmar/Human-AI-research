@@ -1,0 +1,165 @@
+% MDPI ACS template, preprint option. Compile twice with pdfLaTeX.
+\documentclass[preprints,article,submit,oneauthor]{Definitions/mdpi}
+\input{metadata}
+\abstract{Developers who use AI assistants still have to check proposed changes and revise them after review. An estimate of total task time can hide errors in the time allocated to these activities. We examined two 2025 METR experiments and compared forecasts for 1,057 open-source tasks using nested cross-validation with developers held out. We required the structured forecast to allocate its total between initial implementation and subsequent revisions. In the early and late experiments, respectively, this procedure reduced mean absolute error by 16.8\% and 28.7\% relative to a training-set median. Its errors of 60.42 and 97.33 minutes were slightly higher than the developers' own errors of 60.08 and 92.27 minutes. Independent forecasts gave more accurate phase estimates on average but disagreed with their predicted totals by 10.46 and 23.52 minutes. In a separate educational dataset, the type of AI assistance helped predict programming scores, while predictions of comprehension matched a constant baseline. Requiring phase estimates to add up helps allocate a time budget, but developers remain a strong benchmark for forecasting its size.}
+\keyword{\paperkeywords}
+\begin{document}
+
+\section{Introduction}
+A developer estimates a change at two hours. If the implementation takes 80 minutes and revisions take 40, a forecast of 110 minutes followed by 10 is exact in total. It still leaves half an hour of revision work unplanned. This distinction matters for AI-assisted programming, where a developer may spend less time typing and more time evaluating proposed code.
+
+The CUPS study identified time spent waiting for suggestions, inspecting them and deciding how to proceed~\cite{cups}. RealHumanEval tested how model capabilities translate into performance by people who use those models~\cite{real}. Two experiments by METR recorded developers' estimates and time spent on real changes to open-source repositories~\cite{early,late}. They make it possible to compare the error of a forecast with the error of the person about to do the work. A separate study of programming students measured both test performance and understanding of the submitted solution~\cite{bassner,bassdata}.
+
+We ask two questions. \textit{RQ1.} How do time and the distribution of work differ when developers have access to AI, and which aspects of the resulting code can we assess? \textit{RQ2.} How accurately can information available before work begins predict time, rework and selected outcomes of programming tasks? We test whether an estimate constrained to equal the sum of its phases improves on a training median and on a developer's estimate. We also report phase-level error.
+
+\section{Materials and Methods}
+
+\subsection{What Counts as Work}
+We distinguish six phases: understanding the task, specifying the request, generating code or waiting, reviewing changes, debugging or fixing code, and integrating the result. This decomposition (A1) assigns each time interval to one primary phase. An additional indicator records whether the developer is active. A developer reading code while a model runs incurs a single interval of elapsed time.
+
+We evaluate the joint work of a developer and an assistant through six outcomes (A2),
+\begin{equation}
+Y = (T_{\mathrm{human}}, T_{\mathrm{total}}, Q, V, C, S).
+\end{equation}
+The first two quantities denote active human time and elapsed time. The remaining four denote code quality, verification and rework, comprehension, and skills. Verification can occupy part of human time. Adding it to the total again would double-count work. The predictive model (A3) estimates each observed outcome separately, using only information available at the chosen prediction time.
+
+In METR we observe initial implementation time $U$ and time spent revising the solution after review $R$. We predict their sum $T=U+R$ as a proxy for task time. Revisions capture only part of $V$. The records cannot distinguish active work from waiting throughout a task or quantify all six phases.
+
+\subsection{Data and Descriptive Estimates}
+The early METR data contain 246 tasks from 16 developers. The late data contain 828 completed tasks from 53 developers. In each wave, a task was assigned to a condition permitting or prohibiting AI. Developers with access could choose how much to use the tools.
+
+For the descriptive analysis we used the initial duration as the total when the revision field was missing in 16 early tasks. We excluded one late task with a zero total from the log-time analysis. To describe revisions, we retained all observed values, including zeros, and reported both the fraction of positive durations and their conditional median. Prediction required observed values for both phases and a positive total, leaving 230 early and 827 late tasks.
+
+We fit a separate regression for each wave,
+\begin{equation}
+\log T_i=\alpha+\beta A_i+\gamma\log E_{i,0}+\epsilon_i ,
+\end{equation}
+where $A_i$ indicates permission to use AI and $E_{i,0}$ is the developer's pre-task estimate without AI. We report $100(\exp(\beta)-1)$ with heteroskedasticity-robust HC3 intervals. Those intervals treat tasks as independent. A supplementary pooled model added a late-wave indicator and its interaction with permission, imposed a common slope on $\log E_{i,0}$, and clustered uncertainty by developer within wave. Identifiers did not support matching individual developers across waves.
+
+\subsection{Time Forecasts and Evaluation}
+The inputs were the assigned condition, the logarithms of the assigned and unaided estimates, the log ratio of assisted to unaided estimates, and familiarity with the task. The late model also used prior panel membership. Within each training fold we imputed missing numerical inputs with their medians, marked missing values, and standardized the features used for regression.
+
+We compared four approaches. \textit{M0} returns the training median. \textit{Developer} uses the pre-task estimate for the assigned condition. \textit{Direct} selects a total-time forecast by minimizing mean absolute error (MAE) and estimates both phases independently using Huber regression on $\log(1+t)$. Candidates for the total include the median, the developer estimate with or without multiplicative calibration, log-scale Huber and ridge regressions, median regression, quantile boosting and a random forest.
+
+The \textit{structured} approach adapts forecast reconciliation~\cite{reco} to two phases. It either sums nonnegative phase forecasts or splits a predicted total. For a split, it predicts the revision share and bounds it between zero and one, or caps a revision forecast at the total. The remainder goes to initial implementation. The candidate set includes splits based directly on the developer's estimate. Selection minimizes
+\begin{equation}
+L=\tfrac{1}{2}\operatorname{MAE}(T)+
+\tfrac{1}{2}\left[\operatorname{MAE}(U)+\operatorname{MAE}(R)\right].
+\end{equation}
+We also report the sample mean of $|\widehat T-\widehat U-\widehat R|$. A zero discrepancy follows from the accounting rule and says nothing about the accuracy of either phase.
+
+We used five outer folds grouped by developer within each wave and three inner folds for model selection. We kept every task from a given developer in the same outer fold. We averaged absolute errors across tasks. For paired differences we resampled entire developers 5,000 times with replacement, retained all their tasks and took the 2.5th and 97.5th percentiles. These bootstrap intervals treat the stored predictions as fixed and omit variability from retraining.
+
+A separate logistic regression estimated the probability of any revision before work began and again after $U$ became available. At the second point we also estimated remaining revision minutes. We compared the probabilities with the training prevalence using the Brier score and assessed ranking by the area under the receiver operating characteristic curve (AUC).
+
+\subsection{Programming Scores, Comprehension and Learning}
+We separately analyzed a projection of the educational data of Bassner et al.~\cite{bassner,bassdata}. Students worked without AI, with the Iris tutor or with ChatGPT. The available projection contains 281 records. Excluding three with unknown tutorial groups left 278 records in 32 groups. The published study analyzed 275 participants. We have not verified this projection row by row against the original release or reproduced the authors' exclusion rules. These analyses are exploratory.
+
+The targets were the automated exercise score ($Q$, 0--100), code comprehension ($C$, 0--3), and the difference between two knowledge tests ($S_{\mathrm{short}}$, $-6$ to 6). Candidate forecasts used the condition, the pre-test score, or both. For small strata with fewer than five training records, conditional medians reverted to the overall median. Regression models predicted the post-test score before subtracting the pre-test score. We bounded all gain forecasts by the attainable scores. We repeated grouped validation and the paired bootstrap using tutorial groups. No student record was linked to an open-source task.
+
+\section{Results}
+
+\subsection{Expected and Recorded Time}
+Developers expected average time savings of 22.8\% in the early wave and 15.3\% in the late wave, calculated as the mean of $100(1-E_{i,1}/E_{i,0})$. Here $E_{i,1}$ denotes the estimate with AI. In contrast, the adjusted time difference for AI access was $+18.22$\% (95\% interval, $+0.66$ to $+38.85$\%) early and $-5.82$\% ($-15.85$ to $+5.40$\%) late. These averages of subjective ratios and adjusted group contrasts measure different quantities.
+
+The pooled specification gave $+18.65$\% early and $-5.85$\% late, with an interaction coefficient of $-0.231$ on the log scale ($p=0.028$). The two waves differed in recruitment and task selection. In particular, the late study documented reluctance to undertake tasks without AI~\cite{late}. The difference across waves cannot establish that a given developer became faster over time.
+
+\begin{table}[H]
+\caption{Revisions after review among tasks with recorded revision time. The median includes only tasks with positive revision time. The late counts include the zero-total task.\label{tab:revisions}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+\textbf{Wave} & \textbf{AI access} & \textbf{Observed} & \textbf{Any revision} & \textbf{Median if positive (min)}\\
+\midrule
+Early & Allowed & 127 & 55.9\% & 16.0\\
+Early & Prohibited & 103 & 48.5\% & 10.0\\
+Late & Allowed & 460 & 37.2\% & 25.0\\
+Late & Prohibited & 368 & 35.3\% & 24.5\\
+\bottomrule
+\end{tabular*}
+\end{table}
+In the late wave, fewer than half of the tasks in either condition needed recorded revisions. The overall median of zero therefore obscures roughly 25 minutes of work for a typical task that did require revisions (Table~\ref{tab:revisions}). These conditional comparisons describe different subsets of tasks.
+
+\subsection{Forecast Accuracy and Consistency}
+The structured procedure reduced total-time MAE by 12.24 minutes (95\% interval, 6.95 to 17.65) early and 39.20 minutes (19.05 to 66.85) late relative to M0. These differences correspond to reductions of 16.8\% and 28.7\%. Compared with developers (human MAE minus model MAE), gains were $-0.34$ minutes ($-4.84$ to 3.83) and $-5.06$ minutes ($-14.91$ to 0.15). Neither comparison established an improvement over the developer.
+
+\begin{table}[H]
+\caption{Errors on held-out tasks in minutes. The final column measures disagreement between the predicted total and the sum of the predictions for each phase. Bold entries mark the lowest total MAE in each wave.\label{tab:accuracy}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\textbf{Wave} & \textbf{Forecast} & \textbf{Total MAE} & \textbf{Initial MAE} & \textbf{Revision MAE} & \textbf{Discrepancy}\\
+\midrule
+Early & M0 & 72.65 & 65.61 & 13.03 & 0.00\\
+ & Developer & 60.08 & 53.66 & 12.89 & 0.00\\
+ & Direct & \textbf{59.38} & 51.33 & 12.74 & 10.46\\
+ & Structured & 60.42 & 53.85 & 12.74 & 0.00\\
+\midrule
+Late & M0 & 136.54 & 123.20 & 20.41 & 0.00\\
+ & Developer & \textbf{92.27} & 81.68 & 20.41 & 0.00\\
+ & Direct & 97.40 & 84.32 & 20.97 & 23.52\\
+ & Structured & 97.33 & 87.67 & 20.97 & 0.00\\
+\bottomrule
+\end{tabular*}
+\tablefooter{\vspace{2pt}Developers estimated only the total. We allocated it using the median revision share in training. For M0, we subtracted the median revision time from the median total to estimate the initial phase.}
+\end{table}
+
+Direct estimates yielded smaller sums of phase MAEs than structured forecasts in both waves (64.07 versus 66.59 and 105.30 versus 108.65 minutes). However, the phase estimates disagreed with the total by more than 23 minutes per late task on average (Table~\ref{tab:accuracy}). The structured procedure guaranteed consistency. It reused the developer's total in three of the five late outer folds.
+
+\begin{figure}[H]
+\centering
+% Trim only the Russian axis titles. The panel contents and ticks remain unchanged.
+\rotatebox{90}{\makebox[0.395\linewidth][c]{\small Predicted time (min)}}%
+\includegraphics[width=0.958\linewidth,trim=23bp 27bp 0bp 0bp,clip]{figures/time_actual_predicted.png}\\[-2pt]
+{\small Recorded time (min)}
+\caption{Recorded and predicted time for individual tasks. The two panels use identical logarithmic axes. Points below the diagonal represent underestimates. The plotted data are the out-of-fold structured forecasts.\label{fig:time}}
+\end{figure}
+
+Figure~\ref{fig:time} shows that forecasts understate the duration of many long tasks. Late tasks ranged from 3 to 2,442 minutes. The structured forecast's median absolute error was 45 minutes, compared with a mean of 97.33 minutes.
+
+\subsection{Rework and Educational Outcomes}
+Knowing the initial duration provided little help in predicting the remaining work. MAE fell from 13.03 to 12.90 minutes early and remained at 20.41 minutes late. Before the task, revision-risk AUC was 0.426 and 0.490. After initial implementation it was 0.431 and 0.479. The pre-task Brier score worsened from 0.263 to 0.282 early and improved from 0.248 to 0.242 late.
+
+\begin{table}[H]
+\caption{MAE on 278 student records, in score points. The final column uses nested model selection.\label{tab:education}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Outcome} & \textbf{M0} & \textbf{By condition} & \textbf{By pre-test} & \textbf{Selected}\\
+\midrule
+Exercise score & 34.454 & 30.257 & 36.536 & 30.709\\
+Comprehension & 0.698 & 0.730 & 0.730 & 0.698\\
+Knowledge gain & 1.036 & 1.097 & 1.005 & 1.015\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Condition-specific medians reduced exercise-score MAE by 4.20 points (95\% interval, 0.93 to 7.29) relative to M0, a 12.2\% reduction. Their $R^2$ was only 0.021. The selected model matched M0 for comprehension. For knowledge gain, the selected model improved on a zero-change forecast by 0.132 points (0.019 to 0.247), but its gain over M0 was only 0.021 points ($-0.029$ to 0.074).
+
+\section{Discussion}
+For a deadline, the developer's own estimate remains a strong starting point. For a fixed budget, the structured model allocates the total across phases. Direct predictions gave smaller phase errors. The procedures also differ in their candidate models and selection criteria, so we cannot isolate the effect of the sum constraint.
+
+Test scores measure only part of code quality. They leave maintainability and security open. The student results (Table~\ref{tab:education}) need replication among professional developers. Both datasets informed the analysis design, so validation is internal. The early wave has only 16 independent developers.
+
+\section{Conclusions}
+Coherent forecasts beat the median in both waves, with no clear advantage over developers and little predictive value for rework. An experiment varying the assistant's autonomy should distinguish active work from waiting, score changes with hidden tests, ask developers to explain their code and assess transfer to a delayed task without AI.
+
+\dataavailability{The \href{https://github.com/Goshmar/Human-AI-research}{project repository} accompanies this work. METR released the \href{https://github.com/METR/Measuring-Early-2025-AI-on-Exp-OSS-Devs}{early} and \href{https://github.com/METR/Measuring-Late-2025-AI-on-OSS-Devs}{late} data separately. The educational dataset is archived on Zenodo~\cite{bassdata}.}
+\acknowledgments{Sergey V. Kovalchuk supervised this research at ITMO University. OpenAI tools assisted with refactoring, drafting and typesetting.}
+% The author should confirm any funding, ethics and conflict-of-interest disclosures before submission.
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\begin{thebibliography}{7}
+\bibitem[Mozannar et al.(2024a)]{cups}
+Mozannar, H.; Bansal, G.; Fourney, A.; Horvitz, E. Reading Between the Lines: Modeling User Behavior and Costs in AI-Assisted Programming. \emph{arXiv} \textbf{2024}, \href{https://arxiv.org/abs/2210.14306}{2210.14306v5}.
+\bibitem[Mozannar et al.(2024b)]{real}
+Mozannar, H.; Chen, V.; Alsobay, M.; Das, S.; Zhao, S.; Wei, D.; Nagireddy, M.; Sattigeri, P.; Talwalkar, A.; Sontag, D. The RealHumanEval: Evaluating Large Language Models' Abilities to Support Programmers. \emph{arXiv} \textbf{2024}, \href{https://arxiv.org/abs/2404.02806}{2404.02806}.
+\bibitem[Becker et al.(2025)]{early}
+Becker, J.; Rush, N.; Barnes, E.; Rein, D. Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity. \emph{arXiv} \textbf{2025}, \href{https://arxiv.org/abs/2507.09089}{2507.09089}.
+\bibitem[Becker et al.(2026)]{late}
+Becker, J.; Rush, N.; Cunningham, T.; Rein, D.; Mahamud, K. \href{https://metr.org/blog/2026-02-24-uplift-update/}{We Are Changing Our Developer Productivity Experiment Design}. METR, 24 February 2026.
+\bibitem[Bassner et al.(2026a)]{bassner}
+Bassner, P.; Lenk-Ostendorf, B.; Beinstingel, R.; Wasner, T.; Krusche, S. Less stress, better scores, same learning: The dissociation of performance and learning in AI-supported programming education. \emph{Comput. Educ. Artif. Intell.} \textbf{2026}, \emph{10}, \href{https://doi.org/10.1016/j.caeai.2025.100537}{100537}.
+\bibitem[Bassner et al.(2026b)]{bassdata}
+Bassner, P.; Lenk-Ostendorf, B.; Beinstingel, R.; Wasner, T.; Krusche, S. Dataset for: Less Stress, Better Scores, Same Learning. Version 6. Zenodo, 23 October 2026. \href{https://doi.org/10.5281/zenodo.23598858}{doi:10.5281/zenodo.23598858}.
+\bibitem[Hyndman and Athanasopoulos(2021)]{reco}
+Hyndman, R.J.; Athanasopoulos, G. \textit{Forecasting: Principles and Practice}, 3rd ed.; OTexts, Melbourne, Australia, 2021. \href{https://otexts.com/fpp3/reconciliation.html}{Section 11.3, Forecast Reconciliation}.
+\end{thebibliography}
+\end{adjustwidth}
+\end{document}

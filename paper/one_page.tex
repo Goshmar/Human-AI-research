@@ -1,0 +1,32 @@
+% One-page summary of preprint.tex. Compile twice with pdfLaTeX.
+\documentclass[preprints,article,submit,oneauthor]{Definitions/mdpi}
+\input{metadata}
+\abstract{An accurate total can hide unplanned rework. Across 1,057 open-source tasks, two-phase forecasts of total time beat the training median but did not reliably improve on developers' estimates.}
+\keyword{\paperkeywords}
+\begin{document}
+
+\section{Introduction}
+How does AI access affect task time? Can a forecast that divides time between implementation and revisions improve on the developer's own estimate?
+
+\section{Materials and Methods}
+We analyzed open-source tasks from the \href{https://arxiv.org/abs/2507.09089}{early} and \href{https://metr.org/blog/2026-02-24-uplift-update/}{late} 2025 METR experiments. We adjusted for estimated unaided time in separate regressions. For prediction, we required a positive total and two observed phases. We held out whole developers in five outer folds and selected models in three inner folds. The structured model sums phase forecasts or allocates a predicted total between them.
+
+\section{Results}
+With AI access, adjusted time was 18.2\% longer in the early study (95\% CI, 0.7 to 38.8\%) and 5.8\% shorter in the late study (95\% CI for change, $-15.9$ to $5.4$\%). The late estimate is uncertain.
+
+\begin{table}[H]
+\caption{Mean absolute error in minutes on held-out tasks. Lower values indicate better forecasts.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Wave} & \textbf{Tasks} & \textbf{Median} & \textbf{Developer} & \textbf{Direct} & \textbf{Structured}\\
+\midrule
+Early 2025 & 230 & 72.65 & 60.08 & \textbf{59.38} & 60.42\\
+Late 2025 & 827 & 136.54 & \textbf{92.27} & 97.40 & 97.33\\
+\bottomrule
+\end{tabular*}
+\end{table}
+The structured forecast reduced error by 16.8\% and 28.7\% relative to the training median. Independent totals and phase sums differed by 10.46 and 23.52 minutes on average. The structured forecast removed this discrepancy by construction.
+
+\section{Discussion and Conclusions}
+Both 95\% bootstrap intervals for gains over developers included zero ($-4.84$ to 3.83 and $-14.91$ to 0.15 minutes). Consistency is useful when planning separate phases, but it does not guarantee accurate rework forecasts. In an exploratory analysis of \href{https://zenodo.org/records/23598858}{278 student records}, AI condition helped predict test scores. Comprehension forecasts did no better than the median. Active human time and long-term skill retention remain untested. \href{https://github.com/Goshmar/Human-AI-research}{Code and data}.
+\end{document}
