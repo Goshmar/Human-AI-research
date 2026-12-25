@@ -1,0 +1,5 @@
+wave,treatment,n_tasks,n_review_observed,share_with_positive_review,median_review_if_positive_min,q25_if_positive_min,q75_if_positive_min,mean_review_if_positive_min
+Early-2025,AI-allowed,136,127,0.5590551181102362,16.0,10.0,29.5,26.732394366197184
+Early-2025,AI-disallowed,110,103,0.4854368932038835,10.0,5.0,20.0,20.0
+Late-2025,AI-allowed,460,460,0.3717391304347826,25.0,10.5,60.0,60.1812865497076
+Late-2025,AI-disallowed,368,368,0.3532608695652174,24.5,10.0,55.0,50.66923076923077

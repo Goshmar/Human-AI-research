@@ -1,0 +1,16 @@
+target,fold,selected
+Q,0,GB
+Q,1,condition-median
+Q,2,condition-median
+Q,3,condition-median
+Q,4,condition-median
+C,0,GB
+C,1,median
+C,2,median
+C,3,median
+C,4,median
+S,0,pre-median
+S,1,LAD
+S,2,pre-median
+S,3,pre-median
+S,4,median

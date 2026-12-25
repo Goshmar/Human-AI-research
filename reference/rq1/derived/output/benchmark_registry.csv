@@ -1,0 +1,6 @@
+source,unit,developer_profile,task_profile,interaction_profile,time_outcome,quality_outcome,main_dimension,role
+HumanEval+ / EvalPlus,benchmark task / generated solution,False,True,False,False,True,functional correctness / stronger tests,Q: correctness; limits of weak test suites
+RepoBench-R,repository retrieval task,False,True,False,False,True,repository context / cross-file complexity,Task Profile: repository-level context
+SWE-bench Verified,real GitHub issue,False,True,False,False,True,real issue resolution / unit-test validation,Task Profile + engineering evaluation
+METR Early/Late,developer × real OSS task,True,True,False,True,False,time / familiarity / expectations / review,A1/A2 + first RQ2 models
+Microsoft CUPS,developer/session/event,True,False,True,True,False,behavior states / AI interaction costs,Interaction Profile for RQ2

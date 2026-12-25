@@ -1,0 +1,11 @@
+dimension,METR_support,comment
+Human active / implementation time,Да / proxy,"Implementation time, но не полный cognitive effort"
+Total completion time,Да,Initial + post-review
+Perceived productivity,Да,Expected / retrospective estimates
+Perceived effort,Late only,Шкала 1–5
+Verification / review burden,Частично,Post-review time как proxy
+Functional correctness,Нет,Нужны HumanEval+/SWE-bench
+Maintainability,Нет,Нужны отдельные quality studies
+Security,Нет,Нужны security datasets / studies
+Developer comprehension,Нет,Нужно собственное измерение
+Skill retention,Нет,Нужен delayed/transfer experiment
